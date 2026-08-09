@@ -4,6 +4,11 @@
 
 @custom-variant dark (&:is(.dark *));
 
+html {
+  height: 100%;
+  width: 100%;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -133,40 +138,40 @@
   --radius: 0.85rem;
 
   /* Background */
-  --background: #fafafa;
-  --foreground: #171717;
+  --background: #fcfbff;
+  --foreground: #18181b;
 
   /* Cards */
   --card: #ffffff;
-  --card-foreground: #171717;
+  --card-foreground: #18181b;
 
   /* Popover */
   --popover: #ffffff;
-  --popover-foreground: #171717;
+  --popover-foreground: #18181b;
 
   /* Brand */
-  --primary: #9b5cf6;
+  --primary: #8b5cf6;
   --primary-foreground: #ffffff;
 
-  /* Hover (custom) */
-  --primary-hover: #8b4ae6;
+  /* Primary Hover */
+  --primary-hover: #7c3aed;
 
   /* Secondary */
   --secondary: #f5f3ff;
-  --secondary-foreground: #262626;
+  --secondary-foreground: #27272a;
 
   /* Accent */
   --accent: #ede9fe;
-  --accent-foreground: #262626;
+  --accent-foreground: #312e81;
 
-  /* Muted */
+  /* Muted (Neutral) */
   --muted: #f5f5f5;
-  --muted-foreground: #737373;
+  --muted-foreground: #71717a;
 
-  /* Border & Input */
-  --border: #e5e5e5;
-  --input: #f5f5f5;
-  --ring: #9b5cf6;
+  /* Borders & Inputs */
+  --border: #ece7ff;
+  --input: #f8f8f8;
+  --ring: #8b5cf6;
 
   /* Danger */
   --destructive: #ef4444;
@@ -174,11 +179,11 @@
 
   /* Sidebar */
   --sidebar: #ffffff;
-  --sidebar-foreground: #171717;
-  --sidebar-primary: #9b5cf6;
+  --sidebar-foreground: #18181b;
+  --sidebar-primary: #8b5cf6;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #f5f3ff;
-  --sidebar-accent-foreground: #262626;
-  --sidebar-border: #e5e5e5;
-  --sidebar-ring: #9b5cf6;
+  --sidebar-accent-foreground: #27272a;
+  --sidebar-border: #ece7ff;
+  --sidebar-ring: #8b5cf6;
 }

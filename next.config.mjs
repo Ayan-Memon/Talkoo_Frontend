@@ -5,10 +5,11 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "://github.com/",
+        hostname: "ik.imagekit.io",
       },
     ],
   },
+  allowedDevOrigins: ["192.168.100.128"],
 };
 
 export default nextConfig;

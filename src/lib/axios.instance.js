@@ -1,6 +1,6 @@
 import axios from "axios";
 import { store } from "../store/store";
-import { logout, setCredentials } from "../store/slices/authSlice";
+import { logoutCredentials, setCredentials } from "../store/slices/authSlice";
 
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL + "/api/v1",
@@ -69,7 +69,7 @@ api.interceptors.response.use(
         return api(original);
       } catch (err) {
         processQueue(err, null);
-        store.dispatch(logout());
+        store.dispatch(logoutCredentials());
         return Promise.reject(err);
       } finally {
         isRefreshing = false;

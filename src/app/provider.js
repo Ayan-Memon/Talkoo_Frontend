@@ -4,12 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
 import { Provider as ReduxProvider } from "react-redux";
 import { store } from "@/store/store";
-import { useProfile } from "@/components/hooks/useProfile";
-
-const AppInitializer = () => {
-  useProfile();
-  return null;
-};
+import { SocketProvider } from "@/socket/SocketProvider";
 
 export default function Providers({ children }) {
   const [queryClient] = useState(
@@ -27,8 +22,7 @@ export default function Providers({ children }) {
   return (
     <ReduxProvider store={store}>
       <QueryClientProvider client={queryClient}>
-        <AppInitializer />
-        {children}
+        <SocketProvider>{children}</SocketProvider>
       </QueryClientProvider>
     </ReduxProvider>
   );

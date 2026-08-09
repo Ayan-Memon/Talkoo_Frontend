@@ -14,12 +14,12 @@ const authSlice = createSlice({
 
       state.isAuthenticated = true;
     },
-    logout: (state) => {
+    logoutCredentials: (state) => {
       state.accessToken = null;
       state.isAuthenticated = false;
     },
   },
 });
 
-export const { setCredentials, logout } = authSlice.actions;
+export const { setCredentials, logoutCredentials } = authSlice.actions;
 export default authSlice.reducer;

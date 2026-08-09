@@ -1,55 +1,70 @@
 "use client";
-import { AnimatePresence } from "motion/react";
 import React, { useCallback, useEffect, useState } from "react";
-import { StartingAnimation } from "./StartingAnimation";
 import { motion } from "motion/react";
 import { Chats } from "./Chats";
 import { Conversation } from "./Conversation";
+import { useProfile } from "../hooks/useProfile";
+import { useSocket } from "@/socket/SocketProvider";
+import { useQueryClient } from "@tanstack/react-query";
 
 // text animation varients
 
 export const MainLayout = () => {
+  const { data: user } = useProfile();
+  const socket = useSocket();
   // selected chat
   const [selectedChat, setSelectedChat] = useState(null);
-  // starting screen
-  const [isStarting, setIsStarting] = useState(true);
 
-  //   starting screen useEffect
+  const [onlineUsers, setOnlineUsers] = useState([]);
+
+  const queryClient = useQueryClient();
+
+  // sockets
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsStarting(false);
-    }, 2500);
+    if (!user) return;
 
-    return () => clearTimeout(timer);
-  }, []);
+    const handleOnlineUser = (data) => {
+      setOnlineUsers((prev) => [...new Set([...prev, data])]);
+    };
+
+    const handleOnlineUsersList = (data) => {
+      setOnlineUsers(data);
+    };
+
+    const handleUserOffline = (userId) => {
+      setOnlineUsers((prev) => prev.filter((user) => user !== userId));
+      queryClient.invalidateQueries(["chats", ""]);
+    };
+
+    socket.on("online_user", handleOnlineUser);
+    socket.on("online_users_list", handleOnlineUsersList);
+    socket.on("user_offline", handleUserOffline);
+
+    return () => {
+      socket.off("online_user", handleOnlineUser);
+      socket.off("online_users_list", handleOnlineUsersList);
+      socket.off("user_offline", handleUserOffline);
+    };
+  }, [socket, user, queryClient]);
 
   const handleSelectChat = useCallback((user) => {
     setSelectedChat(user);
   }, []);
 
   return (
-    <section className={`relative h-screen overflow-hidden`}>
-      <>
-        <StartingAnimation isStarting={isStarting} />
-
-        <motion.main
-          className="absolute inset-0 flex"
-          initial={{ y: "100%" }}
-          animate={{
-            y: isStarting ? "100%" : 0,
-          }}
-          transition={{
-            duration: 0.8,
-            ease: [0.76, 0, 0.24, 1],
-          }}
-        >
-          <Chats handleSelectedChat={handleSelectChat} />
-          <Conversation
-            selectedChat={selectedChat}
-            handleSelectChat={handleSelectChat}
-          />
-        </motion.main>
-      </>
-    </section>
+    <>
+      <motion.main className="absolute inset-0 flex">
+        <Chats
+          handleSelectedChat={handleSelectChat}
+          selectedChat={selectedChat}
+          onlineUsers={onlineUsers}
+        />
+        <Conversation
+          selectedChat={selectedChat}
+          handleSelectChat={handleSelectChat}
+          onlineUsers={onlineUsers}
+        />
+      </motion.main>
+    </>
   );
 };
