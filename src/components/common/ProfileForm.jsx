@@ -32,7 +32,7 @@ export const ProfileForm = () => {
         duration: 3000,
         position: "top-center",
       });
-      router.push("/");
+      router.replace("/");
     },
     onError: (err) => {
       console.log(err);

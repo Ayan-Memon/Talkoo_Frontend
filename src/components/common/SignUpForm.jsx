@@ -112,7 +112,7 @@ export const SignUpForm = () => {
       });
 
       reset();
-      router.replace("/");
+      router.replace("/profile");
     },
 
     onError: (data) => {
