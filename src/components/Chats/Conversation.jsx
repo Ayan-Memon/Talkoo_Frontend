@@ -77,6 +77,8 @@ export const Conversation = ({
     queryKey: ["messages", selectedChat?.data?.conversationId],
     queryFn: () => getMessages(selectedChat?.data?.conversationId),
     enabled: !!selectedChat?.data?.conversationId,
+    stale: 0,
+    refetchOnMount: true,
   });
 
   const { mutate, isPending } = useMutation({
