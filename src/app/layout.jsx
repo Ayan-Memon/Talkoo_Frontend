@@ -14,6 +14,10 @@ export const metadata = {
     template: "%s | Talkoo",
   },
 
+  verification: {
+    google: "RLgIQCDZDsv3095LxDRMvuncrEP-GfnMKH26V1X0FEo",
+  },
+
   description:
     "Talkoo is a modern real-time messaging platform built for fast, secure, and seamless conversations. Chat instantly, share images, create groups, and stay connected anywhere.",
 
