@@ -39,7 +39,7 @@ import {
 
 const loginSchema = z.object({
   email: z.string().email("please enter a valid email"),
-  password: z.string("please enter a password"),
+  password: z.string().min(1, "please enter a password"),
 });
 
 const defaultValues = {
@@ -99,12 +99,15 @@ export const LoginForm = () => {
     },
 
     onError: (data) => {
-      setTopError(data?.response?.data?.message);
+      setTopError(
+        data?.response?.data?.message || "Login failed. Please try again.",
+      );
     },
   });
 
   //   form onSubmit handler
   const onSubmit = (data) => {
+    setTopError(null);
     mutate(data);
   };
 

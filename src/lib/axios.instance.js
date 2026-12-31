@@ -29,6 +29,15 @@ api.interceptors.response.use(
   async (error) => {
     const original = error.config;
 
+    // Let the layout wake guard know the backend looks unreachable.
+    if (typeof window !== "undefined") {
+      const status = error.response?.status;
+      const isCanceled = error.code === "ERR_CANCELED";
+      if (!isCanceled && (!error.response || status >= 500)) {
+        window.dispatchEvent(new Event("talkoo:server-unreachable"));
+      }
+    }
+
     if (!original) {
       return Promise.reject(error);
     }

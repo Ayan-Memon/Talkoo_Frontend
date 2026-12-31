@@ -17,7 +17,6 @@ export function StartingScreenWrapper({ children }) {
   const { isPending, isAuthenticated, isUnauthenticated } = useProfile();
 
   const [minTimeElapsed, setMinTimeElapsed] = useState(false);
-  const [isRedirecting, setIsRedirecting] = useState(false);
 
   useEffect(() => {
     const timer = setTimeout(() => setMinTimeElapsed(true), MIN_DISPLAY_MS);
@@ -25,34 +24,39 @@ export function StartingScreenWrapper({ children }) {
     return () => clearTimeout(timer);
   }, []);
 
+  const shouldRedirectToSignup =
+    isUnauthenticated && protectedRoutes.includes(pathname);
+  const shouldRedirectToHome =
+    isAuthenticated && authRoutes.includes(pathname);
+
   useEffect(() => {
     if (isPending || (!isAuthenticated && !isUnauthenticated)) return;
 
-    if (isUnauthenticated && protectedRoutes.includes(pathname)) {
-      setIsRedirecting(true);
+    if (shouldRedirectToSignup) {
       router.replace("/signup");
       return;
     }
 
-    if (isAuthenticated && authRoutes.includes(pathname)) {
-      setIsRedirecting(true);
+    if (shouldRedirectToHome) {
       router.replace("/");
-      return;
     }
-
-    setIsRedirecting(false);
   }, [
     isAuthenticated,
     isPending,
     isUnauthenticated,
     pathname,
     router,
+    shouldRedirectToSignup,
+    shouldRedirectToHome,
   ]);
 
   const authResolved = isAuthenticated || isUnauthenticated;
 
   const isStarting =
-    !authResolved || !minTimeElapsed || isRedirecting;
+    !authResolved ||
+    !minTimeElapsed ||
+    shouldRedirectToSignup ||
+    shouldRedirectToHome;
 
   const canRenderPage = !isStarting;
 

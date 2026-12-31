@@ -136,7 +136,7 @@ export const Chats = ({ selectedChat, handleSelectedChat, onlineUsers }) => {
 
         if (selectedChat?.data?.conversationId !== chatData.conversationId) {
           updatedConversation.unreadCount =
-            updatedConversation.unreadCount += 1;
+            (updatedConversation.unreadCount || 0) + 1;
         }
 
         const newChats = [...old];

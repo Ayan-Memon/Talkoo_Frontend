@@ -1,8 +1,9 @@
-import { Geist, Geist_Mono, Inter, Poppins } from "next/font/google";
+import { Inter, Poppins } from "next/font/google";
 import "./globals.css";
 import Providers from "./provider";
 import { Toaster } from "@/components/ui/sonner";
 import { StartingScreenWrapper } from "@/components/common/StartingScreenWrapper";
+import { ServerWakeGuard } from "@/components/common/ServerWakeGuard";
 
 const SITE_URL = process.env.NEXT_FRONTEND_URL || "https://talkoo.vercel.app";
 
@@ -117,6 +118,7 @@ export default function RootLayout({ children }) {
         <main className="overflow-hidden">
           <Providers>
             <StartingScreenWrapper>{children}</StartingScreenWrapper>
+            <ServerWakeGuard />
           </Providers>
         </main>
         <Toaster position="top-right" richColors />

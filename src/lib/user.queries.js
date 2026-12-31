@@ -6,8 +6,9 @@ export const getProfile = async () => {
 };
 
 export const searchUsers = async (data) => {
-  const res = await api.get(`/auth/search?username=${data}`);
-  console.log(res.data.data.users);
+  const res = await api.get(
+    `/auth/search?username=${encodeURIComponent(data)}`,
+  );
   return res.data?.data?.users;
 };
 

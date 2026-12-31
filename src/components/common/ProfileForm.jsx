@@ -8,7 +8,7 @@ import { Field, FieldLabel } from "../ui/field";
 import { Button } from "../ui/button";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { updateProfile } from "@/lib/user.queries";
 import { useProfile } from "../hooks/useProfile";
 
@@ -21,12 +21,15 @@ export const ProfileForm = () => {
 
   // router
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   // mutation
   const { mutate: update, isPending } = useMutation({
     mutationKey: ["update-profile"],
     mutationFn: updateProfile,
-    onSuccess: () => {
+    onSuccess: (updatedUser) => {
+      queryClient.setQueryData(["user"], updatedUser);
+      queryClient.invalidateQueries({ queryKey: ["user"] });
       toast.success("Profile Updated Successfully", {
         id: "porfile_updated",
         duration: 3000,
@@ -35,7 +38,14 @@ export const ProfileForm = () => {
       router.replace("/");
     },
     onError: (err) => {
-      console.log(err);
+      toast.error(
+        err?.response?.data?.message || "Profile update failed",
+        {
+          id: "profile_update_failed",
+          duration: 3000,
+          position: "top-center",
+        },
+      );
     },
   });
 

@@ -116,12 +116,16 @@ export const SignUpForm = () => {
     },
 
     onError: (data) => {
-      setTopError(data?.response?.data?.message);
+      setTopError(
+        data?.response?.data?.message ||
+          "Sign up failed. Please try again.",
+      );
     },
   });
 
   //   form onSubmit handler
   const onSubmit = (data) => {
+    setTopError(null);
     mutate(data);
   };
 
@@ -250,7 +254,7 @@ export const SignUpForm = () => {
                             }))
                           }
                         >
-                          {passwordShow ? (
+                          {passwordShow.password ? (
                             <Eye className="size-5!" />
                           ) : (
                             <EyeOff className="size-5!" />
@@ -300,7 +304,7 @@ export const SignUpForm = () => {
                             }))
                           }
                         >
-                          {passwordShow ? (
+                          {passwordShow.confirmPassword ? (
                             <Eye className="size-5!" />
                           ) : (
                             <EyeOff className="size-5!" />

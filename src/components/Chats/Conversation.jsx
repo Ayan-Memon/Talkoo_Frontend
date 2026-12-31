@@ -11,6 +11,7 @@ import { Bubble, BubbleContent } from "../ui/bubble";
 import { useProfile } from "../hooks/useProfile";
 import { useSocket } from "@/socket/SocketProvider";
 import Time from "../common/Time";
+import { toast } from "sonner";
 
 // selected Message return
 // {data: {conversationId: string, username: string,
@@ -44,7 +45,7 @@ export const Conversation = ({
   const handleClick = () => {
     fileInputRef.current?.click();
   };
-  const [imageLoad, setImageLoad] = useState(false);
+  const [loadedImageMessageId, setLoadedImageMessageId] = useState(null);
 
   const handleChange = (e) => {
     const file = e.target.files[0];
@@ -77,7 +78,7 @@ export const Conversation = ({
     queryKey: ["messages", selectedChat?.data?.conversationId],
     queryFn: () => getMessages(selectedChat?.data?.conversationId),
     enabled: !!selectedChat?.data?.conversationId,
-    stale: 0,
+    staleTime: 0,
     refetchOnMount: true,
   });
 
@@ -89,6 +90,20 @@ export const Conversation = ({
         text: "",
         image: "",
       });
+      setPreviewUrl(null);
+
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+
+      // Add the sent message immediately so it shows even if the receiver is offline.
+      queryClient.setQueryData(
+        ["messages", res.conversationId],
+        (old = []) => {
+          if (old.some((item) => item._id === res.message._id)) return old;
+          return [...old, res.message];
+        },
+      );
 
       socket.emit("send_message", {
         conversationId: res.conversationId,
@@ -97,19 +112,24 @@ export const Conversation = ({
         isConversation: selectedChat?.isConversation || false,
       });
 
-      queryClient.invalidateQueries(["chats", ""]);
+      queryClient.invalidateQueries({ queryKey: ["chats", ""] });
 
-      handleSelectChat((prev) => ({
-        data: { ...prev.data, conversationId: res.conversationId },
+      handleSelectChat({
+        data: { ...selectedChat.data, conversationId: res.conversationId },
         isConversation: true,
-      }));
+      });
+    },
+    onError: (error) => {
+      toast.error(
+        error?.response?.data?.message || "Failed to send message",
+        {
+          id: "send_message_failed",
+          duration: 3000,
+          position: "top-center",
+        },
+      );
     },
   });
-
-  useEffect(() => {
-    if (!selectedChat?.data?.conversationId) return;
-    setImageLoad(false);
-  }, [selectedChat?.data?.conversationId]);
 
   useEffect(() => {
     const conversationId = selectedChat?.data?.conversationId;
@@ -123,8 +143,8 @@ export const Conversation = ({
 
       const hasImage = lastMessage?.attachments?.length > 0;
 
-      // Last image abhi load nahi hui
-      if (hasImage && !imageLoad) return;
+      // Wait for the last image to load before scrolling to the bottom.
+      if (hasImage && loadedImageMessageId !== lastMessage?._id) return;
 
       lastConversationIdRef.current = conversationId;
 
@@ -146,7 +166,7 @@ export const Conversation = ({
         block: "end",
       });
     });
-  }, [messages, imageLoad, selectedChat?.data?.conversationId]);
+  }, [messages, loadedImageMessageId, selectedChat?.data?.conversationId]);
 
   useEffect(() => {
     const handleReceiveMessage = (data) => {
@@ -155,6 +175,7 @@ export const Conversation = ({
       queryClient.setQueryData(
         ["messages", data.conversationId],
         (old = []) => {
+          if (old.some((item) => item._id === data.message._id)) return old;
           return [...old, data.message];
         },
       );
@@ -166,6 +187,7 @@ export const Conversation = ({
       queryClient.setQueryData(
         ["messages", data.conversationId],
         (old = []) => {
+          if (old.some((item) => item._id === data.message._id)) return old;
           return [...old, data.message];
         },
       );
@@ -200,7 +222,7 @@ export const Conversation = ({
           });
         },
       );
-      queryClient.invalidateQueries(["chats", ""]);
+      queryClient.invalidateQueries({ queryKey: ["chats", ""] });
     };
 
     socket.on("messages_read", handleMessagesRead);
@@ -216,6 +238,7 @@ export const Conversation = ({
   }, [selectedChat, socket, queryClient, messages]);
 
   const handleSendMessage = () => {
+    if (isPending) return;
     if (!message.text.trim() && !message.image) return;
 
     if (selectedChat?.isConversation) {
@@ -231,7 +254,6 @@ export const Conversation = ({
         image: message.image,
       });
     }
-    setPreviewUrl(null);
   };
   return (
     <>
@@ -305,7 +327,7 @@ export const Conversation = ({
                           width={width}
                           height={height}
                           onLoad={() => {
-                            setImageLoad(true);
+                            setLoadedImageMessageId(id);
                           }}
                           className="rounded-xl object-cover max-w-[220px] max-h-[320px] md:max-w-[320px] md:max-h-[420px] w-auto h-auto pb-2"
                         />
@@ -361,10 +383,15 @@ export const Conversation = ({
               onKeyDown={(e) => {
                 if (isPending) return;
                 if (e.shiftKey && e.key === "Enter") {
-                  setMessage((prev) => prev + "\n");
+                  e.preventDefault();
+                  setMessage((prev) => ({
+                    ...prev,
+                    text: `${prev.text}\n`,
+                  }));
                   return;
                 }
                 if (e.key === "Enter") {
+                  e.preventDefault();
                   handleSendMessage();
                 }
               }}
@@ -401,10 +428,15 @@ export const Conversation = ({
                 onKeyDown={(e) => {
                   if (isPending) return;
                   if (e.shiftKey && e.key === "Enter") {
-                    setMessage((prev) => prev + "\n");
+                    e.preventDefault();
+                    setMessage((prev) => ({
+                      ...prev,
+                      text: `${prev.text}\n`,
+                    }));
                     return;
                   }
-                  if (e.key === "Enter" && !isPending) {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
                     handleSendMessage();
                   }
                 }}

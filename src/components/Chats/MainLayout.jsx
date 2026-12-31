@@ -33,7 +33,7 @@ export const MainLayout = () => {
 
     const handleUserOffline = (userId) => {
       setOnlineUsers((prev) => prev.filter((user) => user !== userId));
-      queryClient.invalidateQueries(["chats", ""]);
+      queryClient.invalidateQueries({ queryKey: ["chats", ""] });
     };
 
     socket.on("online_user", handleOnlineUser);

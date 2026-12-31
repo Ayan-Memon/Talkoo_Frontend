@@ -10,7 +10,10 @@ export function SocketProvider({ children }) {
   const accessToken = useSelector((state) => state.auth.accessToken);
 
   useEffect(() => {
-    if (!accessToken) return;
+    if (!accessToken) {
+      socket.disconnect();
+      return;
+    }
 
     socket.auth = { token: accessToken };
 
